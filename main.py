@@ -61,6 +61,8 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.shots_fired = 0
+        self.shots_hit = 0
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -82,6 +84,7 @@ class Game:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
+                    self.shots_fired += 1
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 if event.key == pygame.K_r and self.game_over:
                     self.reset()
@@ -112,6 +115,9 @@ class Game:
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
+
+        for hit_bullets in hits.values():
+            self.shots_hit += len(hit_bullets)
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
