@@ -61,6 +61,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.paused = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -69,7 +70,7 @@ class Game:
                 self.running = False
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
-            elif event.type == SPAWN_ENEMY and not self.game_over:
+            elif event.type == SPAWN_ENEMY and not self.game_over and not self.paused:
                 enemy = Enemy()
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
@@ -78,13 +79,16 @@ class Game:
                     self.running = False
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
-                if event.key == pygame.K_SPACE and not self.game_over:
+                if event.key == pygame.K_SPACE and not self.game_over and not self.paused:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 if event.key == pygame.K_r and self.game_over:
                     self.reset()
+
+                if event.key == pygame.K_p and not self.game_over:
+                    self.paused = not self.paused
 
     def handle_title_event(self, event):
         """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
@@ -97,8 +101,8 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over:
-            return  # 게임 오버면 화면(배경 포함)을 멈춤.
+        if self.game_over or self.paused:
+            return
 
         self.background.update()
         if self.on_title:
