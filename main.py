@@ -179,14 +179,26 @@ class Game:
             self.draw_text("Press SPACE to start", self.font, YELLOW, center=(cx, 540))
 
     def draw_game_over(self):
-        """게임 오버 화면. self.game_over 가 True 일 때 draw() 가 부른다."""
-        # TODO(F4): 화면 가운데에 "GAME OVER" 와 이번 판 점수를 표시할 것.
         cx = WIDTH // 2
-        self.draw_text("GAME OVER", self.big_font, RED, center=(cx, HEIGHT // 2 - 60))
-        self.draw_text(f"SCORE: {self.score}", self.font, WHITE, center=(cx, HEIGHT // 2))
-        # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
-        self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, HEIGHT // 2 + 40))
-        self.draw_text("Press R to restart", self.font, WHITE, center=(cx, HEIGHT // 2 + 100))       
+
+        accuracy = 0
+        if self.shots_fired > 0:
+            accuracy = self.shots_hit / self.shots_fired * 100
+
+        self.draw_text("GAME OVER", self.big_font, RED,
+                       center=(cx, HEIGHT // 2 - 60))
+
+        self.draw_text(f"SCORE: {self.score}", self.font, WHITE,
+                       center=(cx, HEIGHT // 2))
+
+        self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW,
+                       center=(cx, HEIGHT // 2 + 40))
+
+        self.draw_text(f"ACCURACY: {accuracy:.1f}%", self.font, WHITE,
+                       center=(cx, HEIGHT // 2 + 80))
+
+        self.draw_text("Press R to restart", self.font, WHITE,
+                       center=(cx, HEIGHT // 2 + 130))      
 
     # ---------------- 게임 루프 ----------------
     def step(self):
