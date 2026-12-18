@@ -116,8 +116,7 @@ class Game:
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
 
-        for hit_bullets in hits.values():
-            self.shots_hit += len(hit_bullets)
+        self.shots_hit += sum(len(hit_bullets) for hit_bullets in hits.values())
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
