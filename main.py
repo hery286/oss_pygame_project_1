@@ -163,7 +163,7 @@ class Game:
         if self.game_over:
             self.draw_game_over()
 
-        if self.paused and not self.game_over:
+        elif self.paused:
             self.screen.blit(self.dark_shade, (0, 0))
             self.draw_text("PAUSED", self.big_font, WHITE,
                            center=(WIDTH // 2, HEIGHT // 2))
