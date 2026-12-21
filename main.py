@@ -61,6 +61,8 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.shots_fired = 0
+        self.shots_hit = 0
         self.paused = False
 
     # ---------------- 입력 ----------------
@@ -83,6 +85,7 @@ class Game:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
+                    self.shots_fired += 1
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 if event.key == pygame.K_r and self.game_over:
                     self.reset()
@@ -116,6 +119,8 @@ class Game:
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
+
+        self.shots_hit += sum(len(hit_bullets) for hit_bullets in hits.values())
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
@@ -185,14 +190,26 @@ class Game:
             self.draw_text("Press SPACE to start", self.font, YELLOW, center=(cx, 570))
 
     def draw_game_over(self):
-        """게임 오버 화면. self.game_over 가 True 일 때 draw() 가 부른다."""
-        # TODO(F4): 화면 가운데에 "GAME OVER" 와 이번 판 점수를 표시할 것.
         cx = WIDTH // 2
-        self.draw_text("GAME OVER", self.big_font, RED, center=(cx, HEIGHT // 2 - 60))
-        self.draw_text(f"SCORE: {self.score}", self.font, WHITE, center=(cx, HEIGHT // 2))
-        # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
-        self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, HEIGHT // 2 + 40))
-        self.draw_text("Press R to restart", self.font, WHITE, center=(cx, HEIGHT // 2 + 100))       
+
+        accuracy = 0
+        if self.shots_fired > 0:
+            accuracy = self.shots_hit / self.shots_fired * 100
+
+        self.draw_text("GAME OVER", self.big_font, RED,
+                       center=(cx, HEIGHT // 2 - 60))
+
+        self.draw_text(f"SCORE: {self.score}", self.font, WHITE,
+                       center=(cx, HEIGHT // 2))
+
+        self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW,
+                       center=(cx, HEIGHT // 2 + 40))
+
+        self.draw_text(f"ACCURACY: {accuracy:.1f}%", self.font, WHITE,
+                       center=(cx, HEIGHT // 2 + 80))
+
+        self.draw_text("Press R to restart", self.font, WHITE,
+                       center=(cx, HEIGHT // 2 + 130))      
 
     # ---------------- 게임 루프 ----------------
     def step(self):
